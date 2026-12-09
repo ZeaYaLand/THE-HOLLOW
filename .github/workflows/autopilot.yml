@@ -1,0 +1,53 @@
+name: THE HOLLOW Autopilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hollow-autopilot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  production-check:
+    name: Project audit and Godot validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.5.1
+          use-dotnet: false
+
+      - name: Audit project structure and asset pipeline
+        run: python tools/autopilot_audit.py
+
+      - name: Import project in headless mode
+        run: godot --headless --editor --path . --quit
+
+      - name: Run project headlessly
+        run: godot --headless --path . --quit-after 5
+
+      - name: Upload autopilot report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-hollow-autopilot-report
+          path: reports/autopilot-report.md
+          if-no-files-found: warn
+          retention-days: 14
