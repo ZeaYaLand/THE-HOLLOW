@@ -191,9 +191,9 @@ func _refresh() -> void:
 	engine_button.disabled = current_room != 0
 	key_button.visible = current_room == 1 and not has_key
 	key_button.disabled = current_room != 1 or has_key
-	door_button.disabled = current_room == 2 and not has_key
+	door_button.disabled = false
 	if current_room == 2 and not has_key:
-		door_button.text = "НУЖЕН КЛЮЧ"
+		door_button.text = "ВЕРНУТЬСЯ В ВЕСТИБЮЛЬ"
 	else:
 		door_button.text = "ИСПОЛЬЗОВАТЬ ДВЕРЬ"
 
@@ -211,8 +211,11 @@ func _use_door() -> void:
 		current_room = door_a_target
 	elif current_room == 1:
 		current_room = 0
-	elif current_room == 2 and has_key:
-		completed = true
+	elif current_room == 2:
+		if has_key:
+			completed = true
+		else:
+			current_room = 0
 	_refresh()
 
 func _collect_key() -> void:
