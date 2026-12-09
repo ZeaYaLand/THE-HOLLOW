@@ -27,15 +27,15 @@ func _ready() -> void:
 	_refresh()
 
 func _draw() -> void:
-	var size := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, size), BG)
-	var center := Vector2(size.x * 0.5, size.y * 0.28)
+	var viewport_size: Vector2 = get_viewport_rect().size
+	draw_rect(Rect2(Vector2.ZERO, viewport_size), BG)
+	var center: Vector2 = Vector2(viewport_size.x * 0.5, viewport_size.y * 0.28)
 	var w := minf(size.x * 0.24, 112.0)
 	var h := w * 0.48
 	var depth := h * 0.72
-	var offsets := [Vector2(-w * 1.12, 0), Vector2(0, -depth * 0.8), Vector2(w * 1.12, 0)]
+	var offsets: Array[Vector2] = [Vector2(-w * 1.12, 0), Vector2(0, -depth * 0.8), Vector2(w * 1.12, 0)]
 	for i in range(3):
-		var p := center + offsets[i]
+		var p: Vector2 = center + offsets[i]
 		var top := PackedVector2Array([
 			p + Vector2(0, -h),
 			p + Vector2(w, -h * 0.5),
@@ -61,7 +61,7 @@ func _draw() -> void:
 		draw_polyline(top, TEAL if active else PANEL_EDGE, 2.5, true)
 		var door_color := TEAL if (i == 0 and door_a_target == 1) or (i == 1 and has_key) else MUTED
 		draw_line(p + Vector2(0, -h * 0.55), p + Vector2(0, -h * 0.12), door_color, 3.0, true)
-		var room_text := ["A", "B", "C"][i]
+		var room_text: String = ["A", "B", "C"][i]
 		draw_string(ThemeDB.fallback_font, p + Vector2(-5, -h * 0.15), room_text, HORIZONTAL_ALIGNMENT_CENTER, -1, 18, TEXT if active else MUTED)
 
 func _build_interface() -> void:
